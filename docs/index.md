@@ -46,8 +46,9 @@ You can also reach the NeuralGCM team directly at
 :maxdepth: 1
 installation.md
 inference_demo.ipynb
-checkpoints.md
-neuralgcm_datasets.ipynb
+Model checkpoints <checkpoints.md>
+Simulation datasets <neuralgcm_datasets.ipynb>
+recipes/index.md
 data_preparation.ipynb
 deepdive_into_models.ipynb
 checkpoint_modifications.ipynb

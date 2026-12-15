@@ -45,13 +45,8 @@ You can also reach the NeuralGCM team directly at
 ```{toctree}
 :maxdepth: 1
 installation.md
-inference_demo.ipynb
 Model checkpoints <checkpoints.md>
 Simulation datasets <neuralgcm_datasets.ipynb>
 recipes/index.md
-data_preparation.ipynb
-deepdive_into_models.ipynb
-checkpoint_modifications.ipynb
-api.md
-experimental.md
+legacy/index.md
 ```

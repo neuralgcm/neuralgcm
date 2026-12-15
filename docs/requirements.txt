@@ -4,6 +4,7 @@ Jinja2==3.1.4
 myst-nb==1.1.0
 myst-parser==3.0.1
 sphinx==7.3.7
+sphinx-reredirects==0.1.6
 
 # TODO: doc runtime requirements
 # optax

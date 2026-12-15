@@ -65,6 +65,7 @@ extensions = [
     "sphinx.ext.napoleon",
     "sphinx.ext.mathjax",
     "myst_nb",
+    "sphinx_reredirects",
 ]
 
 myst_enable_extensions = [
@@ -111,6 +112,15 @@ autosummary_generate = True
 
 # https://myst-nb.readthedocs.io/en/latest/computation/execute.html
 nb_execution_mode = "off"
+
+# Preserve legacy top-level doc URLs after moving v1 guides under docs/legacy/.
+redirects = {
+    "api": "legacy/api.html",
+    "checkpoint_modifications": "legacy/checkpoint_modifications.html",
+    "data_preparation": "legacy/data_preparation.html",
+    "deepdive_into_models": "legacy/deepdive_into_models.html",
+    "inference_demo": "legacy/inference_demo.html",
+}
 
 # https://www.sphinx-doc.org/en/master/usage/extensions/autodoc.html#confval-autodoc_typehints
 autodoc_typehints = "signature"

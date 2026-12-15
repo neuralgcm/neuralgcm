@@ -411,9 +411,7 @@ class OperatorUtilsTest(absltest.TestCase):
     }
     observed = op.observe(prognostics, query)
     self.assertEqual(set(observed.keys()), set(query.keys()))
-    cx.testing.assert_fields_allclose(
-        observed['divergence_ylm'], zeros_modal
-    )
+    cx.testing.assert_fields_allclose(observed['divergence_ylm'], zeros_modal)
     cx.testing.assert_fields_allclose(
         observed['surface_pressure'],
         cx.field(jnp.ones(grid.shape), grid),
@@ -425,6 +423,7 @@ class OperatorUtilsTest(absltest.TestCase):
     # Nodal fields and `time` do not get a `'_ylm'` suffix.
     with self.assertRaises(ValueError):
       op.observe(prognostics, {'specific_humidity_ylm': nodal_vol})
+
 
 if __name__ == '__main__':
   absltest.main()

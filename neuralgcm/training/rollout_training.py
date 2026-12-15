@@ -24,11 +24,13 @@ import fiddle as fdl
 from fiddle import absl_flags as fdl_flags
 from fiddle.experimental import serialization
 import jax
+
 # Import model and metric modules so classes referenced in Fiddle configs are
 # defined when configurations are parsed or deserialized.
 from neuralgcm.hybrid import atmosphere  # pylint: disable=unused-import
 from neuralgcm.ml import learned_update  # pylint: disable=unused-import
 from terrax.core import parallelism
+
 # pylint: disable=unused-import
 from terrax.core import spherical_harmonics
 from terrax.metrics import aggregation
@@ -39,9 +41,9 @@ from terrax.metrics import evaluators
 from terrax.metrics import probabilistic_losses
 from terrax.metrics import probabilistic_metrics
 from terrax.metrics import weighting
+
 # pylint: enable=unused-import
 from terrax.training import trainer
-
 
 _FIDDLE_CONFIG = fdl_flags.DEFINE_fiddle_config(
     'fiddle_config',

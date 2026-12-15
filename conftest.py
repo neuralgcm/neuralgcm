@@ -12,12 +12,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 """Configure FLAGS with default values for absltest."""
+
 import sys
 
 from absl import flags
 import chex
 import pytest
-
 
 chex.set_n_cpu_devices(8)
 

@@ -294,9 +294,7 @@ class LabeledStateModelTest(parameterized.TestCase):
     )
 
     # Assimilating from `nondim_snotel` bypasses `nondim_transform`.
-    model.assimilate(
-        {'nondim_snotel': {'snow_water_equivalent': swe_meters}}
-    )
+    model.assimilate({'nondim_snotel': {'snow_water_equivalent': swe_meters}})
     np.testing.assert_allclose(
         model.prognostic_values()['snow_water_equivalent'].data, [1.5, 3.0]
     )
@@ -371,9 +369,7 @@ class LabeledStateModelTest(parameterized.TestCase):
       })
       model.advance()
     state = model.prognostic_values()
-    np.testing.assert_allclose(
-        state['snow_water_equivalent'].data, [2.0, 4.0]
-    )
+    np.testing.assert_allclose(state['snow_water_equivalent'].data, [2.0, 4.0])
     np.testing.assert_allclose(state['2m_temperature'].data, [282.0, 292.0])
     # `time_offset` is in `'set'` mode but was not in `stage_updates`, so it
     # preserves its assimilated value rather than being overwritten with 0.
@@ -463,9 +459,9 @@ class _DecreaseToZeroModel(base_model_lib.Model):
 
   def __post_init__(self):
     if self.units_mapping is None:
-      self.units_mapping = dict(_dimensionless_units('total', 'delta')[
-          'units_mapping'
-      ])
+      self.units_mapping = dict(
+          _dimensionless_units('total', 'delta')['units_mapping']
+      )
     super().__post_init__()
 
   def prognostic_values(self) -> dict[str, cx.Field]:
@@ -512,9 +508,7 @@ class _OperatorDrivenModel(base_model_lib.Model):
   """Minimal `Model` that evaluates `self.operators` with unit conversions."""
 
   prognostics: dict[str, cx.Field] = nnx.data(default_factory=dict)
-  model_timestep: np.timedelta64 = nnx.static(
-      default=np.timedelta64(1, 'h')
-  )
+  model_timestep: np.timedelta64 = nnx.static(default=np.timedelta64(1, 'h'))
 
   def prognostic_values(self) -> dict[str, cx.Field]:
     return dict(self.prognostics)
@@ -702,9 +696,7 @@ class WithObservedStateTest(parameterized.TestCase):
 
       def __call__(self, inputs: dict[str, cx.Field]) -> dict[str, cx.Field]:
         prev = inputs[swe_prev_key]
-        diff = cx.field(
-            jnp.full(prev.shape, one_meter_nondim), prev.coordinate
-        )
+        diff = cx.field(jnp.full(prev.shape, one_meter_nondim), prev.coordinate)
         return inputs | {swe_diff_key: diff}
 
     base_model = _OperatorDrivenModel(
@@ -766,9 +758,9 @@ class WithObservedStateTest(parameterized.TestCase):
 
     # Field entry under a `nondim_` key: taken as nondimensional as-is.
     provided_nondim = cx.field(provided_meters * one_meter_nondim, s_axis)
-    obs = wrapper.observe({
-        'nondim_snotel': {swe_diff_key: s_axis, swe_prev_key: provided_nondim}
-    })
+    obs = wrapper.observe(
+        {'nondim_snotel': {swe_diff_key: s_axis, swe_prev_key: provided_nondim}}
+    )
     cx.testing.assert_fields_allclose(
         obs['nondim_snotel'][swe_prev_key], provided_nondim
     )
@@ -840,9 +832,7 @@ class WithObservedStateTest(parameterized.TestCase):
 
       def __call__(self, inputs: dict[str, cx.Field]) -> dict[str, cx.Field]:
         prev = inputs['snow_water_equivalent_day_before_PST']
-        diff = cx.field(
-            jnp.full(prev.shape, one_meter_nondim), prev.coordinate
-        )
+        diff = cx.field(jnp.full(prev.shape, one_meter_nondim), prev.coordinate)
         return inputs | {'snow_water_equivalent_daily_diff_PST': diff}
 
     snotel_op = observation_operators.TransformObservationOperator(
@@ -979,8 +969,9 @@ class WithObservedStateTest(parameterized.TestCase):
     )
     # Direct state is served in the wrapper's (`DEFAULT_UNITS`) nondim units.
     np.testing.assert_allclose(
-        obs_si['nondim_snotel_state']['snow_water_equivalent_day_before_PST']
-        .data,
+        obs_si['nondim_snotel_state'][
+            'snow_water_equivalent_day_before_PST'
+        ].data,
         np.array([3.0, 6.0]) * one_meter_nondim,
         rtol=1e-5,
     )

@@ -96,8 +96,8 @@ class AssimilationSource(nnx.Module):
       from nondimensional inputs on `(levels, grid)`. Corrections are nodal
       fields on `(model_levels, model_grid)` keyed by model state variables,
       except that wind corrections may be given as `u_component_of_wind` and
-      `v_component_of_wind` (both required), which are converted to
-      `divergence` and `vorticity` corrections like the prior state itself.
+      `v_component_of_wind` (both required), which are converted to `divergence`
+      and `vorticity` corrections like the prior state itself.
     correction_timedelta: Optional timedeltas of inputs passed to `correction`,
       e.g. `TimeDelta(np.array([-6, 0], 'timedelta64[h]'))` to provide context
       from 6 hours prior. If set, inputs must include these timedeltas, which

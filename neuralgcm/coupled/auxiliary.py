@@ -176,21 +176,20 @@ class LabeledStateModel(StateModelABC):
     )
     if unknown_targets:
       raise ValueError(
-          f'update_mapping targets unknown prognostic keys '
+          'update_mapping targets unknown prognostic keys '
           f'{sorted(unknown_targets)}, expected subset of '
           f'{sorted(self.prognostic_coords)}.'
       )
     if isinstance(self.collect_update_method, str):
       if self.collect_update_method not in _VALID_COLLECT_METHODS:
         raise ValueError(
-            'Unsupported collect_update_method: '
-            f'{self.collect_update_method!r}'
+            f'Unsupported collect_update_method: {self.collect_update_method!r}'
         )
     else:
       unknown = set(self.collect_update_method) - set(self.prognostic_coords)
       if unknown:
         raise ValueError(
-            f'collect_update_method has unknown prognostic keys '
+            'collect_update_method has unknown prognostic keys '
             f'{sorted(unknown)}, expected subset of '
             f'{sorted(self.prognostic_coords)}.'
         )
@@ -209,7 +208,7 @@ class LabeledStateModel(StateModelABC):
       unknown = set(self.apply_update_method) - set(self.prognostic_coords)
       if unknown:
         raise ValueError(
-            f'apply_update_method has unknown prognostic keys '
+            'apply_update_method has unknown prognostic keys '
             f'{sorted(unknown)}, expected subset of '
             f'{sorted(self.prognostic_coords)}.'
         )
@@ -405,9 +404,7 @@ class LabeledStateModel(StateModelABC):
   ) -> dict[str, dict[str, cx.Coordinate | data_specs.CoordLikeSpec]]:
     specs: dict[str, cx.Coordinate | data_specs.CoordLikeSpec] = {
         k: data_specs.OptionalSpec(
-            data_specs.CoordSpec.with_any_timedelta(
-                v, optional_timedelta=True
-            )
+            data_specs.CoordSpec.with_any_timedelta(v, optional_timedelta=True)
         )
         for k, v in self.prognostic_coords.items()
     }
@@ -467,8 +464,8 @@ class WithObservedState(model.Model):
       update observation models, keyed by observation operator key. As for
       `observe`, a `'nondim_'` prefix on a key only determines the units of
       `Field` entries in its query (nondimensional in `sim_units` with the
-      prefix, physical per `units_mapping` without); exchanged values are
-      always nondimensional.
+      prefix, physical per `units_mapping` without); exchanged values are always
+      nondimensional.
     observation_query_forwarding: Forwarding rules applied in `observe`.
     coupling_query_forwarding: Forwarding rules applied in `advance` when
       observing `coupling_query`.
@@ -530,7 +527,7 @@ class WithObservedState(model.Model):
       ds_key = query_key.removeprefix(model.NONDIM_PREFIX)
       if ds_key in coupling_query:
         raise ValueError(
-            f'coupling_query has both dimensional and nondimensional entries '
+            'coupling_query has both dimensional and nondimensional entries '
             f'for {ds_key!r}.'
         )
       if ds_key not in self.observation_models:
@@ -703,9 +700,9 @@ class WithObservedState(model.Model):
     Returns:
       Query entries for `base_model` in its `sim_units`.
     """
-    base_query = dict(operator_utils.passage_query(
-        query, self, self.base_model
-    ))
+    base_query = dict(
+        operator_utils.passage_query(query, self, self.base_model)
+    )
     if ds_key not in forwarding_rules:
       return base_query
     obs_model = self.observation_models[ds_key]

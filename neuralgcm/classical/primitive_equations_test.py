@@ -155,12 +155,14 @@ class PrimitiveEquationsTest(parameterized.TestCase):
     self.assertIn('nondim_prognostics', model.inputs_spec)
     nodal_vol = cx.coords.compose(levels, self.grid)
     modal_vol = cx.coords.compose(levels, self.ylm_grid)
-    obs = model.observe({
-        'prognostics': {
-            'divergence': nodal_vol,
-            'divergence_ylm': modal_vol,
+    obs = model.observe(
+        {
+            'prognostics': {
+                'divergence': nodal_vol,
+                'divergence_ylm': modal_vol,
+            }
         }
-    })['prognostics']
+    )['prognostics']
     self.assertEqual(obs['divergence'].coordinate, nodal_vol)
     self.assertEqual(obs['divergence_ylm'].coordinate, modal_vol)
 

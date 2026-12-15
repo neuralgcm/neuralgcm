@@ -32,8 +32,8 @@
 import inspect
 import operator
 import os
-import sys
 import subprocess
+import sys
 
 import dinosaur  # verify this works
 import neuralgcm  # verify this works
@@ -48,9 +48,9 @@ print(f"neuralgcm: {neuralgcm.__version__}, {neuralgcm.__file__}")
 
 # -- Project information -----------------------------------------------------
 
-project = 'NeuralGCM'
-copyright = '2024, Google LCC'
-author = 'NeuralGCM authors'
+project = "NeuralGCM"
+copyright = "2024, Google LCC"
+author = "NeuralGCM authors"
 
 
 # -- General configuration ---------------------------------------------------
@@ -59,12 +59,12 @@ author = 'NeuralGCM authors'
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom
 # ones.
 extensions = [
-    'sphinx.ext.autodoc',
-    'sphinx.ext.autosummary',
-    'sphinx.ext.linkcode',
-    'sphinx.ext.napoleon',
-    'sphinx.ext.mathjax',
-    'myst_nb',
+    "sphinx.ext.autodoc",
+    "sphinx.ext.autosummary",
+    "sphinx.ext.linkcode",
+    "sphinx.ext.napoleon",
+    "sphinx.ext.mathjax",
+    "myst_nb",
 ]
 
 myst_enable_extensions = [
@@ -73,12 +73,12 @@ myst_enable_extensions = [
 ]
 
 # Add any paths that contain templates here, relative to this directory.
-templates_path = ['_templates']
+templates_path = ["_templates"]
 
 # List of patterns, relative to source directory, that match files and
 # directories to ignore when looking for source files.
 # This pattern also affects html_static_path and html_extra_path.
-exclude_patterns = ['_build', '_templates', 'Thumbs.db', '.DS_Store']
+exclude_patterns = ["_build", "_templates", "Thumbs.db", ".DS_Store"]
 
 intersphinx_mapping = {
     # "xarray": ("https://xarray.pydata.org/en/latest/", None),
@@ -89,7 +89,7 @@ intersphinx_mapping = {
 # The theme to use for HTML and HTML Help pages.  See the documentation for
 # a list of builtin themes.
 #
-html_theme = 'furo'  # https://pradyunsg.me/furo/quickstart/
+html_theme = "furo"  # https://pradyunsg.me/furo/quickstart/
 # html_logo = "neuralgcm-logo.png"
 html_theme_options = {
     "source_repository": "https://github.com/neuralgcm/neuralgcm/",
@@ -103,7 +103,7 @@ html_theme_options = {
 # Add any paths that contain custom static files (such as style sheets) here,
 # relative to this directory. They are copied after the builtin static files,
 # so a file named "default.css" will overwrite the builtin "default.css".
-html_static_path = ['_static']
+html_static_path = ["_static"]
 
 # -- Extension config
 
@@ -120,26 +120,29 @@ autodoc_typehints_format = "short"
 # Customize code links via sphinx.ext.linkcode
 # Borrowed from JAX: https://github.com/google/jax/pull/20961
 
+
 def linkcode_resolve(domain, info):
-  if domain != 'py':
+  if domain != "py":
     return None
-  if not info['module']:
+  if not info["module"]:
     return None
-  if not info['fullname']:
+  if not info["fullname"]:
     return None
   try:
-    mod = sys.modules.get(info['module'])
-    obj = operator.attrgetter(info['fullname'])(mod)
+    mod = sys.modules.get(info["module"])
+    obj = operator.attrgetter(info["fullname"])(mod)
     if isinstance(obj, property):
-        obj = obj.fget
-    while hasattr(obj, '__wrapped__'):  # decorated functions
-        obj = obj.__wrapped__
+      obj = obj.fget
+    while hasattr(obj, "__wrapped__"):  # decorated functions
+      obj = obj.__wrapped__
     filename = inspect.getsourcefile(obj)
     source, linenum = inspect.getsourcelines(obj)
-    print(f'found source code for: {info}')
+    print(f"found source code for: {info}")
   except Exception as e:
-    print(f'did not find source code for: {info}: {e}')
+    print(f"did not find source code for: {info}: {e}")
     return None
-  filename = os.path.relpath(filename, start=os.path.dirname(neuralgcm.__file__))
+  filename = os.path.relpath(
+      filename, start=os.path.dirname(neuralgcm.__file__)
+  )
   lines = f"#L{linenum}-L{linenum + len(source)}" if linenum else ""
   return f"https://github.com/neuralgcm/neuralgcm/blob/main/neuralgcm/{filename}{lines}"

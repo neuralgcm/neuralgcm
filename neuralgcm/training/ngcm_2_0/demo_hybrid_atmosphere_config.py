@@ -86,7 +86,6 @@ from terrax.training import model_calibrators
 from terrax.training import trainer
 import xarray
 
-
 _auto_config = functools.partial(
     auto_config.auto_config,
     experimental_allow_control_flow=True,
@@ -725,9 +724,7 @@ def construct_model(
   ])
   cnn_ft = _build_normalized_forward_tower(
       input_shapes=state_shapes,
-      target_split_axes={
-          f'cnn_embedding_{i}': cx.Scalar() for i in range(32)
-      },
+      target_split_axes={f'cnn_embedding_{i}': cx.Scalar() for i in range(32)},
       raw_features=cnn_embedding_in_ft,
       tower_factory=cnn_tower_factory,
       concat_dims=('feature',),
@@ -758,8 +755,7 @@ def construct_model(
   # 4. Learned physics parameterization, assimilation, and observation heads.
   # ---------------------------------------------------------------------------
   learned_physics_raw_ft = tx.Merge(
-      default_features
-      | {
+      default_features | {
           'randomness': _build_grf_features(
               'advance_grf',
               grid,
@@ -828,8 +824,7 @@ def construct_model(
 
   # Assimilation state correction from 37-level pressure ERA5 inputs.
   assimilation_raw_ft = tx.Merge(
-      default_features
-      | {
+      default_features | {
           'randomness': _build_grf_features(
               'assimilate_grf',
               grid,
@@ -876,8 +871,7 @@ def construct_model(
 
   # Shared features for 3D pressure and 2D surface observation operators.
   observation_raw_ft = tx.Merge(
-      default_features
-      | {
+      default_features | {
           'randomness': _build_grf_features(
               'observe_grf',
               grid,
@@ -1292,16 +1286,19 @@ def get_config(
   ):
     if unroll_hours <= 0 or unroll_hours % 6 != 0:
       raise ValueError(
-          f'Hourly unroll length must be a positive multiple of 6, got '
+          'Hourly unroll length must be a positive multiple of 6, got '
           f'{unroll_hours}.'
       )
     if duration <= 0:
       raise ValueError(
           f'Train stage duration must be positive, got {duration}.'
       )
-    td = coordinates.TimeDelta([  # pyrefly: ignore[bad-argument-type]
-        np.timedelta64(6 * step, 'h') for step in range(unroll_hours // 6 + 1)
-    ])
+    td = coordinates.TimeDelta(
+        [  # pyrefly: ignore[bad-argument-type]
+            np.timedelta64(6 * step, 'h')
+            for step in range(unroll_hours // 6 + 1)
+        ]
+    )
     stage_inputs_spec = {
         'era5:pressure': _build_timed_data_spec(
             [(CORE_PRESSURE_VARS, pressure_volume_coord)], timedelta=td

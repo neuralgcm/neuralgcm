@@ -54,3 +54,47 @@ tests = [
     "chex",
     "pytest",
 ]
+
+[tool.pyink]
+line-length = 80
+unstable = true
+target-version = []
+pyink-indentation = 2
+pyink-use-majority-quotes = true
+extend-exclude = "^/neuralgcm/legacy/"
+pyink-annotation-pragmas = [
+    "noqa",
+    "pylint:",
+    "type: ignore",
+    "pytype:",
+    "pyrefly:",
+    "mypy:",
+    "pyright:",
+    "pyre-",
+]
+
+[tool.pyrefly]
+# Aligned with Google's internal Pyrefly configuration (pyrefly 1.4.0).
+python-version = "3.14"
+project-includes = ["neuralgcm"]
+project-excludes = [
+    "**/*_test.py",
+    "neuralgcm/legacy/reference_code/**",
+]
+min-severity = "error"
+infer-with-first-use = false
+check-unannotated-defs = true
+infer-return-types = "never"
+
+[tool.pyrefly.errors]
+abstract-method-call = false
+bad-dunder-all = false
+bad-override-mutable-attribute = false
+bad-override-param-name = false
+implicit-import = false
+protocol-implicitly-defined-attribute = false
+redefinition = false
+redundant-condition = false
+unreachable = false
+unsafe-overlap = false
+unused-coroutine = false

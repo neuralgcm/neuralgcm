@@ -2,6 +2,14 @@
 
 A collection of pre-trained model checkpoints are available for download [on Google Cloud Storage](https://console.cloud.google.com/storage/browser/neuralgcm/models) at `gs://neuralgcm/models/`. All checkpoints are distributed by Google under the Creative Commons [Attribution-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-sa/4.0/) license.
 
+## NeuralGCM v2 checkpoints
+
+NeuralGCM v2 checkpoints use the Terrax / Orbax format and are loaded with `terrax.core.checkpointing.load_model_checkpoint` (see {doc}`./forecasting_quickstart`). Public v2 checkpoints (such as `v2.0_coupled_atm_ocean_1_4_deg`) will be listed here under `gs://neuralgcm/models/` as they are released.
+
+## Legacy (v1) checkpoints
+
+The table below lists legacy v1 checkpoints (Haiku / Gin pickle format; see {doc}`./legacy/index`).
+
 | Reference | Model Name | Path |
 | -- | -- | -- |
 | [NeuralGCMs for weather and climate](https://www.nature.com/articles/s41586-024-07744-y) | 0.7° deterministic  | `v1/deterministic_0_7_deg.pkl` |

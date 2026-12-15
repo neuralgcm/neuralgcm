@@ -2,7 +2,8 @@
 
 Recipes and demonstrations for running inference with NeuralGCM models.
 
-For legacy v1 checkpoints, see {doc}`/legacy/inference_demo`.
+For a quick start with pre-trained checkpoints, see {doc}`/forecasting_quickstart`
+(or {doc}`/legacy/inference_demo` for legacy v1 checkpoints).
 
 ## Planned recipes
 

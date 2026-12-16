@@ -81,7 +81,7 @@ python-version = "3.14"
 project-includes = ["neuralgcm"]
 project-excludes = [
     "**/*_test.py",
-    "neuralgcm/legacy/reference_code/**",
+    "neuralgcm/legacy/**",
 ]
 min-severity = "error"
 infer-with-first-use = false

@@ -44,6 +44,7 @@ from typing import Literal
 import coordax as cx
 from fiddle.experimental import auto_config
 from flax import nnx
+import jax
 import jax_datetime as jdt
 from neuralgcm.base import defaults
 from neuralgcm.base import parameterizations
@@ -352,11 +353,44 @@ def _build_normalized_forward_tower(
   )
 
 
+class _TiledColumnTower(towers.ForwardTower):
+  """Runs the TL63 column MLP in checkpointed tiles to limit activation memory."""
+
+  @classmethod
+  def from_mlp(
+      cls,
+      input_size: int,
+      output_size: int,
+      *,
+      neural_net_factory: standard_layers.UnaryLayerFactory,
+      rngs: nnx.Rngs,
+  ) -> _TiledColumnTower:
+    network = neural_net_factory(input_size, output_size, rngs=rngs)
+    return cls(network, ('channel',), ('channel',))
+
+  def __call__(self, field: cx.Field) -> cx.Field:
+    tile_size = 4096
+    shape = field.named_shape
+    columns = shape.get('longitude', 0) * shape.get('latitude', 0)
+    if not columns or columns % tile_size or None in field.dims:
+      return super().__call__(field)
+    ordered = field.order_as(..., 'longitude', 'latitude', 'channel')
+    tiles = ordered.data.reshape(-1, tile_size, ordered.shape[-1])
+    # During backpropagation only one tile's hidden activations are needed.
+    apply_tile = jax.checkpoint(lambda x: self.neural_net(x), prevent_cse=False)
+    y = jax.lax.map(apply_tile, tiles)
+    y = y.reshape(*ordered.shape[:-1], y.shape[-1])
+    axes = [ordered.axes.get(dim, dim) for dim in ordered.dims[:-1]]
+    output = cx.field(y, *axes, 'channel').order_as(*field.dims)
+    return cx.cmap(self.final_activation)(output)
+
+
 @_auto_config
 def _build_epd_tower_factory(
     hidden_size: int,
     num_process_blocks: int,
     n_hidden_layers: int = 3,
+    tile_columns: bool = False,
 ) -> towers.ForwardTowerFactory:
   """Constructs a 1D column-wise EPD MLP `ForwardTower` factory."""
   mlp_factory = functools.partial(
@@ -372,6 +406,10 @@ def _build_epd_tower_factory(
       latent_size=hidden_size,
       num_process_blocks=num_process_blocks,
   )
+  if tile_columns:
+    return functools.partial(
+        _TiledColumnTower.from_mlp, neural_net_factory=net_factory
+    )
   return functools.partial(
       towers.ForwardTower.build_using_factories,
       inputs_in_dims=('channel',),
@@ -514,6 +552,7 @@ def construct_model(
     *,
     mesh: parallelism.Mesh | None = None,
     rng_seed: int = 42,
+    tile_column_towers: bool = False,
 ) -> atmosphere.LearnedParameterizationSpectralDycore:
   """Constructs the TL63 hybrid atmospheric model to be trained.
 
@@ -521,6 +560,8 @@ def construct_model(
     mesh: Optional `parallelism.Mesh` for sharding model fields and towers.
       Defaults to an unsharded `parallelism.Mesh()`.
     rng_seed: Random seed for initializing parameterizations and features.
+    tile_column_towers: Process the large column MLPs in tiles of 4096 to
+      reduce peak training memory at the cost of additional computation.
 
   Returns:
     Configured `atmosphere.LearnedParameterizationSpectralDycore` instance.
@@ -631,7 +672,10 @@ def construct_model(
   )
 
   epd_tower_factory = _build_epd_tower_factory(
-      hidden_size=384, num_process_blocks=5, n_hidden_layers=3
+      hidden_size=384,
+      num_process_blocks=5,
+      n_hidden_layers=3,
+      tile_columns=tile_column_towers,
   )
   embedding_tower_factory = _build_epd_tower_factory(
       hidden_size=8, num_process_blocks=1, n_hidden_layers=3
@@ -1035,6 +1079,7 @@ def get_config(
     precip_era5_path: str,
     experiment_dir: str = '',
     rng_seed: int = 42,
+    tile_column_towers: bool = False,
     ensemble_size: int = 2,
     ensemble_shards: int = 2,
     train_unroll_lengths_in_hours: Sequence[int] = (6, 24, 48, 72),
@@ -1065,6 +1110,7 @@ def get_config(
     experiment_dir: Output directory for checkpoints and metrics. Can be left
       empty and overridden by `rollout_training` at launch time.
     rng_seed: Random seed for model initialization.
+    tile_column_towers: Use checkpointed 4096-column tiles for the large MLPs.
     ensemble_size: Number of ensemble members rolled out per forecast.
     ensemble_shards: SPMD shards along the `ensemble` mesh axis.
     train_unroll_lengths_in_hours: Rollout horizons (multiples of 6 hours) for
@@ -1118,7 +1164,9 @@ def get_config(
       spmd_mesh=spmd_mesh,
       field_partitions=field_partitions,
   )
-  model = construct_model(mesh=mesh, rng_seed=rng_seed)
+  model = construct_model(
+      mesh=mesh, rng_seed=rng_seed, tile_column_towers=tile_column_towers
+  )
 
   grid = coordinates.LonLatGrid.TL63()
   model_ylm_grid = coordinates.SphericalHarmonicGrid.TL63()

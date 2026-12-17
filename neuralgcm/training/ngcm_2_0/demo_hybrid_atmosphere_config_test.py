@@ -21,6 +21,7 @@ import fiddle as fdl
 from fiddle.experimental import serialization
 from flax import nnx
 import jax
+import jax.numpy as jnp
 import jax_datetime as jdt
 from neuralgcm.training.ngcm_2_0 import demo_hybrid_atmosphere_config
 import numpy as np
@@ -57,6 +58,51 @@ def _abstract_batch_from_spec(
 
 
 class DemoHybridAtmosphereConfigTest(absltest.TestCase):
+
+  def test_config_selects_tiled_column_tower(self):
+    cfg = demo_hybrid_atmosphere_config.get_config.as_buildable(
+        pressure_era5_path='',
+        surface_era5_path='',
+        precip_era5_path='',
+        ensemble_shards=1,
+        tile_column_towers=True,
+    )
+    factory = cfg.model.learned_physics.transform_factory.tower_factory
+    self.assertEqual(
+        fdl.get_callable(factory),
+        demo_hybrid_atmosphere_config._TiledColumnTower.from_mlp,
+    )
+
+  def test_tiled_columns_preserve_fields_and_gradients(self):
+    longitude, latitude = coordinates.LonLatGrid.TL63().axes
+    x = np.random.default_rng(0).normal(size=(3, 64, 128)).astype(np.float32)
+    field = cx.field(x, 'channel', latitude, longitude)
+
+    def loss(tower, inputs):
+      output = tower(inputs)
+      return jnp.mean(output.data**2), output
+
+    def evaluate(tile_columns):
+      make_factory = demo_hybrid_atmosphere_config._build_epd_tower_factory
+      factory_cfg = make_factory.as_buildable(
+          hidden_size=8, num_process_blocks=1, tile_columns=tile_columns
+      )
+      factory = fdl.build(
+          serialization.load_json(serialization.dump_json(factory_cfg))
+      )
+      tower = factory(3, 2, rngs=nnx.Rngs(42))
+      return nnx.value_and_grad(loss, argnums=(0, 1), has_aux=True)(tower, field)
+
+    (_, expected), expected_grads = evaluate(False)
+    (_, actual), actual_grads = evaluate(True)
+    self.assertEqual(actual.dims, field.dims)
+    self.assertEqual(actual.axes, expected.axes)
+    np.testing.assert_allclose(actual.data, expected.data, rtol=2e-5, atol=2e-6)
+    leaves, tree = jax.tree.flatten(actual_grads)
+    expected_leaves, expected_tree = jax.tree.flatten(expected_grads)
+    self.assertEqual(tree, expected_tree)
+    for grad, expected_grad in zip(leaves, expected_leaves, strict=True):
+      np.testing.assert_allclose(grad, expected_grad, rtol=2e-5, atol=2e-6)
 
   def test_config_contract_and_rollout_shapes(self):
     data_dir = self.create_tempdir().full_path
